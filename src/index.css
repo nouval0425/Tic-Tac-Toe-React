@@ -1,0 +1,30 @@
+*{
+  box-sizing: border-box;
+}
+
+body{
+  font-family: sans-serif;
+  margin: 20px;
+  padding: 0;
+}
+
+.kotak{
+  width: 50px;
+  height: 50px;
+  font-weight: bold;
+  background-color: peachpuff;
+  border: 1px solid black;
+  cursor: pointer;
+  font-size: 30px;
+}
+
+.border{
+  display: flex;
+  flex-wrap: wrap;
+  width: 150px;
+  height: 150px;
+}
+
+.status{
+  margin-bottom: 5px;
+}
