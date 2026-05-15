@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/rules-of-hooks */
+/* eslint-disable react-refresh/only-export-components */
 /* eslint-disable no-useless-assignment */
 import { useState } from 'react'
 
@@ -9,21 +11,19 @@ function Kotak ({value,onSquareClick}){
 }
 
 //untuk supaya ganti ganti maka harus fitting up ke atas/ buat supaya si board tau
-export default function Board() {
-  const [squares, setSquares]=useState(Array(9).fill(null));
-  const [xIsNext, setXIsNext]=useState(true);
+function Board({xIsNext, squares, onPlay}) {
 
   function handleClick(i){
     if (squares[i] || calculateWinner (squares)) return; //jika menang maka tidak bisa dipencet lagi
 
     const nextSquares=squares.slice();
-
     nextSquares[i]=xIsNext ? 'X' : 'O'
-    setSquares(nextSquares)
-    setXIsNext(!xIsNext)
+
+    onPlay(nextSquares);
 
   }
   const winner =calculateWinner(squares);
+
   let status ='';
   if(winner){
     status = "The winner Is : " + winner
@@ -48,6 +48,57 @@ export default function Board() {
     </>
   )
 }
+
+//kita lifting up untuk supaya tau histroynya
+export default function game(){
+  const [history, setHistory]=useState([Array(9).fill(null)]);
+  const [currentMove, setCurrentMove]=useState(0);
+  const xIsNext =currentMove % 2 === 0 ;  
+  const currentSquares =history[currentMove];
+
+  //fungis untuk menyimpan dan membuat array baru
+  function handlePlay(nextSquares){
+    const nextHistory =[...history.slice(0, currentMove + 1), nextSquares]
+    setHistory(nextHistory )
+    setCurrentMove(nextHistory.length -1)
+   
+  }
+
+  function jumpTo(nextMove){
+    setCurrentMove(nextMove)
+  
+  }
+
+  const moves =history.map((squares, move) => {
+    let description ='';
+
+  if(move > 0){
+    description = 'game #'+ move
+
+  }else{
+    description = 'go to game start'
+  }
+  return(
+    <li key={move}>
+      <button onClick={() => jumpTo(move)}>{description}</button>
+    </li>
+  )
+
+});
+
+  return(
+  <div className='game'>
+    <div >
+      <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+    </div>
+      <div className='game-info'>
+        <ol>{moves}</ol>
+      </div>
+  </div>
+
+  )
+}
+
 
 //logika menang dan keadaan saat menang
 function calculateWinner(squares){
